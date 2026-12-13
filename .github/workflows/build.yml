@@ -37,19 +37,20 @@ jobs:
           }
           EOF
 
-                    emcc test.cpp \
+                              emcc test.cpp \
             -O2 \
             -s WASM=1 \
             -s MODULARIZE=1 \
             -s EXPORT_NAME=PocketModule \
             -s ENVIRONMENT=web \
-            -s SINGLE_FILE=1 \
             -s INITIAL_MEMORY=16777216 \
             -s MAXIMUM_MEMORY=67108864 \
             -s ALLOW_MEMORY_GROWTH=1 \
             -s EXPORTED_FUNCTIONS='["_add","_multiply"]' \
             -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap"]' \
             -o dist/pocket-test.js
+
+          base64 -w 0 dist/pocket-test.wasm > dist/pocket-test.wasm.b64
 
       - name: Upload compiled artifact
         uses: actions/upload-artifact@v4
