@@ -21,23 +21,19 @@ jobs:
       - name: Build real WebAssembly module
         run: |
           mkdir -p dist
+
           cat > test.cpp <<'EOF'
           #include <emscripten.h>
-
           extern "C" {
             EMSCRIPTEN_KEEPALIVE
-            int add(int a, int b) {
-              return a + b;
-            }
+            int add(int a, int b) { return a + b; }
 
             EMSCRIPTEN_KEEPALIVE
-            int multiply(int a, int b) {
-              return a * b;
-            }
+            int multiply(int a, int b) { return a * b; }
           }
           EOF
 
-                              emcc test.cpp \
+          emcc test.cpp \
             -O2 \
             -s WASM=1 \
             -s MODULARIZE=1 \
