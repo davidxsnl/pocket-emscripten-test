@@ -1,0 +1,55 @@
+
+name: Pocket Emscripten Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+
+      - name: Show Emscripten version
+        run: emcc --version
+
+      - name: Build real WebAssembly module
+        run: |
+          mkdir -p dist
+          cat > test.cpp <<'EOF'
+          #include <emscripten.h>
+
+          extern "C" {
+            EMSCRIPTEN_KEEPALIVE
+            int add(int a, int b) {
+              return a + b;
+            }
+
+            EMSCRIPTEN_KEEPALIVE
+            int multiply(int a, int b) {
+              return a * b;
+            }
+          }
+          EOF
+
+          emcc test.cpp \
+            -O2 \
+            -s WASM=1 \
+            -s MODULARIZE=1 \
+            -s EXPORT_NAME=PocketModule \
+            -s ENVIRONMENT=web \
+            -s SINGLE_FILE=1 \
+            -s EXPORTED_FUNCTIONS='["_add","_multiply"]' \
+            -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap"]' \
+            -o dist/pocket-test.js
+
+      - name: Upload compiled artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-emscripten-test
+          path: dist/pocket-test.js
