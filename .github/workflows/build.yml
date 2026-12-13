@@ -1,14 +1,19 @@
 name: Build Emscripten Test
+
 on:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Setup Emscripten
         uses: mymindstorm/setup-emsdk@v14
+
       - name: Create source
         run: |
           mkdir -p dist
@@ -17,11 +22,13 @@ jobs:
             int add(int a, int b) {
               return a + b;
             }
+
             int multiply(int a, int b) {
               return a * b;
             }
           }
           EOF
+
       - name: Compile with Emscripten
         run: |
           emcc test.cpp \
@@ -35,9 +42,11 @@ jobs:
             -s MAXIMUM_MEMORY=67108864 \
             -s ALLOW_MEMORY_GROWTH=1 \
             -o dist/pocket-test.js
+
       - name: Create Base64 copy
         run: |
           base64 -w 0 dist/pocket-test.wasm > dist/pocket-test.wasm.b64
+
       - name: Upload all build files
         uses: actions/upload-artifact@v4
         with:
